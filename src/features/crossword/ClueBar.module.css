@@ -1,0 +1,76 @@
+/* La définition est l'élément le plus visible de l'écran de jeu. */
+.bar {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-height: 84px;
+  padding: 8px 6px;
+  color: #fff;
+  background: var(--color-red);
+  box-shadow: 0 -3px 12px rgb(42 37 34 / 12%);
+}
+
+.nav {
+  flex: none;
+  width: 40px;
+  font-size: 2rem;
+  line-height: 1;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.nav:active {
+  background: rgb(255 255 255 / 15%);
+}
+
+.clue {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 0.8rem;
+  color: var(--color-red-dark);
+  background: #fff;
+  border-radius: 999px;
+}
+
+.check {
+  margin-left: 4px;
+  color: var(--color-gold);
+}
+
+.text {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}

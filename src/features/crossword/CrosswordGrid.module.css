@@ -1,0 +1,232 @@
+/* La grille occupe tout l'espace disponible : la taille des cases s'adapte à la fois à la largeur et à la hauteur. */
+.area {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px 16px;
+  container-type: size;
+}
+
+.grid {
+  --gap: 2px;
+  --cell: min(
+    calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols)),
+    calc((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows)),
+    46px
+  );
+
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-template-rows: repeat(var(--rows), var(--cell));
+  gap: var(--gap);
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-ink);
+  border-radius: calc(var(--cell) * 0.12);
+  transition: background-color 0.15s;
+}
+
+.number {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: calc(var(--cell) * 0.26);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-muted);
+}
+
+.letter {
+  font-size: calc(var(--cell) * 0.56);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.active {
+  background: var(--color-gold-soft);
+}
+
+/* Mot complet mais faux : fond rouge pâle et lettres rouges (seul le curseur reste jaune). */
+.wrong {
+  background: #fde4e4;
+  border-color: var(--color-red);
+}
+
+.cursor {
+  background: var(--color-gold);
+}
+
+.solved .letter {
+  color: var(--color-green);
+}
+
+.wrong .letter {
+  color: var(--color-red);
+}
+
+/* Lettre donnée par un indice : dorée, avec une petite apparition. */
+.hinted .letter {
+  color: #b07800;
+  animation: hint-pop 0.45s ease-out;
+}
+
+.hinted::after {
+  content: '';
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: calc(var(--cell) * 0.14);
+  height: calc(var(--cell) * 0.14);
+  background: var(--color-gold);
+  border-radius: 50%;
+}
+
+/* La case tremble au moment où l'on termine un mot faux. */
+.shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+/* Mot trouvé : vague qui grossit le long du mot, sur fond vert. */
+.celebrate {
+  z-index: 1;
+  animation: celebrate 0.55s calc(var(--wave-index) * 0.06s) ease-out both;
+}
+
+.celebrate .letter {
+  animation: celebrate-letter 0.55s calc(var(--wave-index) * 0.06s) ease-out both;
+}
+
+/* Gerbe d'étoiles qui part du mot trouvé. */
+.burst {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  font-size: calc(var(--cell) * 0.7 * var(--star-size));
+  line-height: 1;
+  color: var(--color-gold);
+  text-shadow: 0 0 6px rgb(232 185 49 / 70%);
+  animation: burst 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* Révélation des lettres du prénom mystère, l'une après l'autre (après la vague du dernier mot). */
+.revealed {
+  animation: reveal 0.5s calc(0.6s + var(--reveal-index) * 0.18s) both;
+}
+
+.revealed .letter,
+.revealed .number {
+  animation: reveal-letter 0.5s calc(0.6s + var(--reveal-index) * 0.18s) both;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15%,
+  55% {
+    transform: translateX(-5px);
+  }
+  35%,
+  75% {
+    transform: translateX(5px);
+  }
+  20% {
+    background: #f7b5b5;
+  }
+}
+
+@keyframes celebrate {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+    background: var(--color-green);
+    border-color: var(--color-green);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes hint-pop {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.3);
+  }
+}
+
+@keyframes celebrate-letter {
+  40% {
+    color: #fff;
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(0) scale(0.2);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(calc(var(--cell) * var(--distance) * -1)) scale(1);
+  }
+}
+
+@keyframes reveal {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+    background: var(--color-red);
+    border-color: var(--color-red-dark);
+  }
+}
+
+@keyframes reveal-letter {
+  to {
+    color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake,
+  .celebrate,
+  .celebrate .letter {
+    animation: none;
+  }
+
+  .burst {
+    display: none;
+  }
+
+  .revealed,
+  .revealed .letter,
+  .revealed .number {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+}
