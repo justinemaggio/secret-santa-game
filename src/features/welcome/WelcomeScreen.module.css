@@ -145,14 +145,6 @@
   stroke-width: 1.5px;
 }
 
-.hatBrim {
-  font-family: var(--serif);
-  font-size: 10.5px;
-  font-style: italic;
-  font-weight: 600;
-  fill: #8e1b2e;
-}
-
 /* ---------- GIF Ho Ho Ho ---------- */
 
 /* GIF centré sur le point touché, qui apparaît puis s'efface après une boucle (3,1 s). */

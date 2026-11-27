@@ -3,7 +3,10 @@ import { Glitter } from './Glitter.tsx'
 import { MauricePeek } from './MauricePeek.tsx'
 import styles from './WelcomeScreen.module.css'
 
-const GIF_URL = `${import.meta.env.BASE_URL}hohoho.gif`
+/** GIF affichés à tour de rôle, un nouveau à chaque touche. */
+const GIF_URLS = ['glitter-1.gif', 'glitter-2.gif', 'glitter-3.gif', 'glitter-4.gif'].map(
+  (file) => `${import.meta.env.BASE_URL}${file}`,
+)
 /** Au-delà, les plus anciens GIF disparaissent pour ne pas surcharger le téléphone. */
 const MAX_BURSTS = 8
 
@@ -11,6 +14,7 @@ interface Burst {
   id: number
   x: number
   y: number
+  src: string
 }
 
 interface WelcomeScreenProps {
@@ -22,13 +26,14 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
   const [bursts, setBursts] = useState<Burst[]>([])
   const nextId = useRef(0)
 
-  // Précharge le GIF pour qu'il apparaisse dès la première touche.
+  // Précharge les GIF pour qu'ils apparaissent dès la touche.
   useEffect(() => {
-    new Image().src = GIF_URL
+    for (const url of GIF_URLS) new Image().src = url
   }, [])
 
   const addBurst = (event: MouseEvent) => {
-    const burst = { id: nextId.current++, x: event.clientX, y: event.clientY }
+    const id = nextId.current++
+    const burst: Burst = { id, x: event.clientX, y: event.clientY, src: GIF_URLS[id % GIF_URLS.length]! }
     setBursts((current) => [...current, burst].slice(-MAX_BURSTS))
   }
 
@@ -63,7 +68,7 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
         <img
           key={burst.id}
           className={styles.burst}
-          src={GIF_URL}
+          src={burst.src}
           alt=""
           style={{ left: burst.x, top: burst.y }}
           onAnimationEnd={() => removeBurst(burst.id)}
