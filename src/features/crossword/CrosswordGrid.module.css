@@ -8,6 +8,24 @@
   container-type: size;
 }
 
+/* Place réservée au-dessus de la grille : les cases rétrécissent si besoin pour la laisser. */
+.withAbove {
+  padding-top: 120px;
+}
+
+.frame {
+  position: relative;
+}
+
+/* Au-dessus de la grille, à petite distance, centré sur elle. */
+.above {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 0;
+  padding-bottom: 30px;
+}
+
 .grid {
   --gap: 2px;
   --cell: min(

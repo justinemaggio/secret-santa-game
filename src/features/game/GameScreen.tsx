@@ -21,6 +21,7 @@ import {
 } from '../crossword/crosswordState.ts'
 import { Keyboard } from '../crossword/Keyboard.tsx'
 import { buildModel, cellKey } from '../crossword/model.ts'
+import { Goldfish } from '../intro/Goldfish.tsx'
 import { MysteryPanel } from '../mystery/MysteryPanel.tsx'
 import { emptySlots, isMysterySolved, placeTile, removeTile, shuffleTiles } from '../mystery/mysteryState.ts'
 import styles from './GameScreen.module.css'
@@ -135,6 +136,19 @@ export function GameScreen({ player, puzzle, onChangePlayer }: GameScreenProps) 
         feedback={state.feedback}
         revealed={revealed}
         onSelectCell={(key) => dispatch({ type: 'select-cell', cellKey: key })}
+        above={
+          mysterySolved && (
+            // Maurice, fil rouge de l'histoire, revient pour la fin… sans grand souvenir.
+            <div className={styles.maurice}>
+              <Goldfish className={styles.fish} />
+              <p className={styles.speech}>
+                {puzzle.mystery.display}&nbsp;?
+                <br />
+                Jamais entendu parler...
+              </p>
+            </div>
+          )
+        }
       />
 
       {gridComplete ? (
