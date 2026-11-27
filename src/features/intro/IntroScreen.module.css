@@ -1,0 +1,544 @@
+.screen {
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --cream: #f7efe0;
+  --gold: #d9b860;
+
+  position: relative;
+  height: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  color: var(--cream);
+  background:
+    radial-gradient(ellipse 120% 70% at 50% 0%, #1d4f6e 0%, transparent 70%),
+    linear-gradient(180deg, #123a55 0%, #0b2539 55%, #06141f 100%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- Ambiance ---------- */
+
+/* Halo chaud qui respire, derrière Maurice. */
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 140vmin;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgb(255 190 110 / 16%) 0%, transparent 55%);
+  animation: breathe 6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.6;
+    scale: 1.08;
+  }
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 50% 50%, transparent 55%, rgb(0 0 0 / 45%) 100%);
+}
+
+.particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Neige marine dorée. */
+.flake {
+  position: absolute;
+  top: -10px;
+  width: var(--size);
+  height: var(--size);
+  background: #fbe9a6;
+  border-radius: 50%;
+  box-shadow: 0 0 6px 1px rgb(246 211 107 / 70%);
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    translate: var(--drift) 105dvh;
+    opacity: 0;
+  }
+}
+
+.bubble {
+  position: absolute;
+  bottom: -20px;
+  width: var(--size);
+  height: var(--size);
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgb(255 255 255 / 45%) 0 12%, transparent 45%);
+  animation: rise linear infinite;
+}
+
+@keyframes rise {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    translate: 10px -55dvh;
+  }
+  100% {
+    translate: -6px -115dvh;
+    opacity: 0;
+  }
+}
+
+/* ---------- Décor de la maison de Maurice ---------- */
+
+.garland {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: min(100%, 560px);
+  translate: -50% 0;
+}
+
+.ornament {
+  animation: swing 4s ease-in-out infinite alternate;
+}
+
+@keyframes swing {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+
+.bulb {
+  filter: drop-shadow(0 0 3px #ffd27a);
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.starGlow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.sand {
+  position: absolute;
+  inset: auto -10% -4% -10%;
+  height: 15%;
+  background: radial-gradient(ellipse at 50% 0%, #6b5a3d 0%, #3a3021 60%, #1e1910 100%);
+  border-radius: 50% 50% 0 0 / 35% 35% 0 0;
+  box-shadow: inset 0 3px 0 rgb(217 184 96 / 25%);
+}
+
+.seaweed {
+  position: absolute;
+  left: 5%;
+  bottom: 5%;
+  width: min(13vw, 56px);
+  transform-origin: 50% 100%;
+  animation: sway 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+
+.tree {
+  position: absolute;
+  right: 6%;
+  bottom: 5%;
+  width: min(26vw, 120px);
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 45%));
+}
+
+.gifts {
+  position: absolute;
+  right: calc(6% + min(22vw, 100px));
+  bottom: 5%;
+  width: min(26vw, 120px);
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 40%));
+}
+
+/* ---------- Maurice ---------- */
+
+/* Le centre du poisson est placé en pourcentages de l'écran ; chaque trajet part
+   exactement de l'arrivée du précédent pour que les scènes s'enchaînent sans saut. */
+.fish {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 56%;
+  width: min(46vw, 220px);
+  translate: -50% -50%;
+  animation-fill-mode: both;
+  animation-timing-function: ease-in-out;
+}
+
+.fishBody {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 35%));
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -7px;
+    rotate: -2deg;
+  }
+}
+
+.tail {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: wag 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes wag {
+  from {
+    rotate: -10deg;
+    scale: 1 0.96;
+  }
+  to {
+    rotate: 10deg;
+    scale: 1 1.04;
+  }
+}
+
+.fin {
+  transform-box: fill-box;
+  transform-origin: 100% 0%;
+  animation: wag 0.8s ease-in-out infinite alternate;
+}
+
+.hat {
+  transform-box: fill-box;
+  transform-origin: 85% 100%;
+  animation: flop 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes flop {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+
+.enter {
+  animation-name: enter;
+  animation-duration: 3.2s;
+  animation-timing-function: ease-out;
+}
+
+@keyframes enter {
+  from {
+    left: -35%;
+    top: 60%;
+  }
+  to {
+    left: 40%;
+    top: 55%;
+  }
+}
+
+.toTree {
+  animation-name: toTree;
+  animation-duration: 2.2s;
+}
+
+@keyframes toTree {
+  from {
+    left: 40%;
+    top: 55%;
+  }
+  to {
+    left: 44%;
+    top: 66%;
+  }
+}
+
+/* Le petit tour : il sort à droite et revient par la gauche, comme si de rien n'était. */
+.lap {
+  animation-name: lap;
+  animation-duration: 4.2s;
+}
+
+@keyframes lap {
+  0% {
+    left: 44%;
+    top: 66%;
+  }
+  40% {
+    left: 140%;
+    top: 52%;
+  }
+  40.01% {
+    left: -40%;
+    top: 48%;
+  }
+  100% {
+    left: 44%;
+    top: 66%;
+  }
+}
+
+.center {
+  animation-name: center;
+  animation-duration: 2.2s;
+}
+
+@keyframes center {
+  from {
+    left: 44%;
+    top: 66%;
+  }
+  to {
+    left: 50%;
+    top: 56%;
+  }
+}
+
+.idle {
+  left: 50%;
+  top: 56%;
+}
+
+/* Bulle de pensée, au-dessus de la tête. */
+.thought {
+  position: absolute;
+  bottom: 100%;
+  left: 64%;
+  margin: 0;
+  padding: 7px 16px 8px;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #2b1a10;
+  background: rgb(255 250 240 / 95%);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 30%);
+  translate: -50% 0;
+  animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.thought::before,
+.thought::after {
+  content: '';
+  position: absolute;
+  background: rgb(255 250 240 / 95%);
+  border-radius: 50%;
+}
+
+.thought::before {
+  left: 34%;
+  bottom: -9px;
+  width: 9px;
+  height: 9px;
+}
+
+.thought::after {
+  left: 30%;
+  bottom: -17px;
+  width: 5px;
+  height: 5px;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ---------- Textes ---------- */
+
+/* Chaque texte apparaît puis s'efface juste avant la scène suivante (--duration). */
+.caption {
+  position: absolute;
+  z-index: 4;
+  top: max(96px, 14%);
+  left: 50%;
+  width: min(100% - 40px, 440px);
+  translate: -50% 0;
+  text-align: center;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 55%);
+  animation:
+    captionIn 0.9s ease-out both,
+    captionOut 0.5s calc(var(--duration) - 600ms) ease-in forwards;
+}
+
+@keyframes captionIn {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: -50% 10px;
+  }
+}
+
+@keyframes captionOut {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+.divider {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+  color: var(--gold);
+  letter-spacing: 0.6em;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  margin: 0 10px;
+  vertical-align: middle;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+
+.divider::after {
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 8.2vw, 2.4rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.highlight {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.95em;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff4cf 0%, #e8b931 55%, #b8862a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 50%));
+}
+
+.text {
+  margin: 12px 0 0;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgb(247 239 224 / 88%);
+}
+
+/* Discret, en bas sur le sable : lance directement le fondu au noir. */
+.skip {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  left: 50%;
+  padding: 8px 16px;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: rgb(247 239 224 / 55%);
+  background: none;
+  border: none;
+  translate: -50% 0;
+  transition: color 0.2s;
+}
+
+.skip:hover,
+.skip:active {
+  color: var(--cream);
+}
+
+.skip:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* ---------- Fin ---------- */
+
+.fadeOut {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  animation: fadeToBlack 1.2s ease-in both;
+}
+
+@keyframes fadeToBlack {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Mouvements réduits : les trajets sautent directement à l'arrivée, le décor reste immobile. */
+@media (prefers-reduced-motion: reduce) {
+  .fish {
+    animation-duration: 1ms !important;
+  }
+
+  .glow,
+  .flake,
+  .bubble,
+  .ornament,
+  .bulb,
+  .starGlow,
+  .seaweed,
+  .fishBody,
+  .tail,
+  .fin,
+  .hat {
+    animation: none;
+  }
+}

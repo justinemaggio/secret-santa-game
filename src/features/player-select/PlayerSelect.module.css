@@ -16,6 +16,30 @@
   border-bottom: 4px solid var(--color-gold);
 }
 
+/* Retour à la première page, discret, en haut à gauche du bandeau. */
+.back {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  color: #fff;
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 999px;
+  transition: background-color 0.15s;
+}
+
+.back:hover,
+.back:active {
+  background: rgb(255 255 255 / 22%);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
 .star {
   display: block;
   font-size: 1.6rem;

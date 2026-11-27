@@ -1,0 +1,197 @@
+/* Même bleu nuit que le film d'intro, pour que le passage de l'un à l'autre soit fluide. */
+.screen {
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --gold: #d9b860;
+
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  color: #f7efe0;
+  background:
+    radial-gradient(ellipse 120% 70% at 50% 0%, #1d4f6e 0%, transparent 70%),
+    radial-gradient(ellipse 90% 45% at 50% 100%, rgb(255 170 90 / 18%) 0%, transparent 70%),
+    linear-gradient(180deg, #123a55 0%, #0b2539 55%, #06141f 100%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- Titre ---------- */
+
+.heading {
+  position: relative;
+  z-index: 1;
+  padding-top: max(18vh, 72px);
+  text-align: center;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 55%);
+}
+
+.divider {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+  color: var(--gold);
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  display: inline-block;
+  width: 44px;
+  height: 1px;
+  margin: 0 12px;
+  vertical-align: middle;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+
+.divider::after {
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(3.2rem, 16.5vw, 4.6rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.year {
+  margin: 14px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(1.3rem, 6vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #f0cf6e;
+  text-shadow:
+    0 0 14px rgb(240 207 110 / 45%),
+    0 2px 8px rgb(0 0 0 / 60%);
+}
+
+/* ---------- Maurice ---------- */
+
+/* Collé au bord du bas : seul le haut du dos dépasse, le reste est « hors champ ». */
+.peek {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 0;
+  width: min(105vw, 560px);
+  padding: 0;
+  background: none;
+  border: none;
+  translate: -50% 0;
+  animation: peek 1.1s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+/* Il sort la tête au chargement. */
+@keyframes peek {
+  from {
+    translate: -50% 100%;
+  }
+}
+
+.maurice {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 24px rgb(255 160 80 / 35%));
+  /* Il respire en s'enfonçant un peu : le bas coupé ne se voit jamais. */
+  animation: breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    translate: 0 5px;
+  }
+}
+
+/* Le bonnet pulse doucement, pour inviter à appuyer. */
+.hat {
+  transform-box: fill-box;
+  transform-origin: 70% 100%;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    scale: 1.05;
+    rotate: -2deg;
+  }
+}
+
+.peek:active .hat {
+  scale: 0.94;
+  animation: none;
+}
+
+.peek:focus-visible {
+  outline: none;
+}
+
+.peek:focus-visible .maurice {
+  filter: drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 24px rgb(255 160 80 / 50%));
+}
+
+.hatTitle {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 600;
+  fill: #fff4e6;
+  paint-order: stroke;
+  stroke: rgb(90 0 20 / 35%);
+  stroke-width: 1.5px;
+}
+
+.hatBrim {
+  font-family: var(--serif);
+  font-size: 10.5px;
+  font-style: italic;
+  font-weight: 600;
+  fill: #8e1b2e;
+}
+
+/* ---------- GIF Ho Ho Ho ---------- */
+
+/* GIF centré sur le point touché, qui apparaît puis s'efface après une boucle (3,1 s). */
+.burst {
+  position: fixed;
+  z-index: 2;
+  width: min(45vw, 180px);
+  border: 3px solid #fff;
+  border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
+  pointer-events: none;
+  translate: -50% -50%;
+  animation: burst 3.1s ease-out forwards;
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  8% {
+    opacity: 1;
+    scale: 1.05;
+  }
+  12%,
+  85% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek,
+  .maurice,
+  .hat {
+    animation: none;
+  }
+}

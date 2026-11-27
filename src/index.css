@@ -67,3 +67,19 @@ button {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.fade-from-black {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  pointer-events: none;
+  animation: fade-from-black 0.9s 0.15s ease-out both;
+}
+
+@keyframes fade-from-black {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

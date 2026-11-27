@@ -1,0 +1,28 @@
+.glitter {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.speck,
+.sparkle {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+}
+
+/* Paillette fine : un éclat minuscule avec un petit halo lumineux. */
+.speck {
+  background: var(--color);
+  border-radius: 0.5px;
+  box-shadow: 0 0 2px 0.5px var(--color);
+}
+
+/* Reflet : une étoile fine à quatre branches qui accroche la lumière. */
+.sparkle {
+  background: var(--color);
+  clip-path: polygon(50% 0%, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0% 50%, 44% 44%);
+  filter: drop-shadow(0 0 3px #fff);
+}

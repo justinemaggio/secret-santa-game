@@ -6,6 +6,8 @@ import styles from './PlayerSelect.module.css'
 interface PlayerSelectProps {
   players: PlayerSummary[]
   onSelect: (player: PlayerSummary) => void
+  /** Retour à la toute première page (Maurice et son bonnet). */
+  onBack: () => void
 }
 
 interface PlayerGroup {
@@ -23,7 +25,7 @@ function groupByInitial(players: PlayerSummary[]): PlayerGroup[] {
   return [...groups].map(([initial, members]) => ({ initial, players: members }))
 }
 
-export function PlayerSelect({ players, onSelect }: PlayerSelectProps) {
+export function PlayerSelect({ players, onSelect, onBack }: PlayerSelectProps) {
   const [query, setQuery] = useState('')
   const deferredQuery = slugify(useDeferredValue(query))
   const groups = useMemo(
@@ -34,6 +36,9 @@ export function PlayerSelect({ players, onSelect }: PlayerSelectProps) {
   return (
     <main className={styles.screen}>
       <header className={styles.banner}>
+        <button type="button" className={styles.back} onClick={onBack}>
+          ‹ Accueil
+        </button>
         <span className={styles.star} aria-hidden>
           ★
         </span>
