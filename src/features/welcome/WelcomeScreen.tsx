@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { Glitter } from './Glitter.tsx'
 import { MauricePeek } from './MauricePeek.tsx'
 import styles from './WelcomeScreen.module.css'
@@ -9,6 +9,13 @@ const GIF_URLS = ['glitter-1.gif', 'glitter-2.gif', 'glitter-3.gif', 'glitter-4.
 )
 /** Au-delà, les plus anciens GIF disparaissent pour ne pas surcharger le téléphone. */
 const MAX_BURSTS = 8
+
+/** Ronds dans l'eau, discrets, dans le haut bleu nuit (position en %, décalage en s). */
+const RIPPLES = [
+  { left: 14, top: 9, delay: 0 },
+  { left: 84, top: 36, delay: 2.3 },
+  { left: 22, top: 52, delay: 4.1 },
+]
 
 interface Burst {
   id: number
@@ -42,6 +49,19 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
   return (
     <main className={styles.screen} onClick={addBurst}>
       <Glitter />
+
+      {RIPPLES.map((ripple, i) => (
+        <span
+          key={i}
+          className={styles.ripple}
+          style={{ left: `${ripple.left}%`, top: `${ripple.top}%`, '--delay': `${ripple.delay}s` } as CSSProperties}
+          aria-hidden
+        >
+          <i />
+          <i />
+          <i />
+        </span>
+      ))}
 
       <header className={styles.heading}>
         <span className={styles.divider} aria-hidden>

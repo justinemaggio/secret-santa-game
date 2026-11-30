@@ -55,6 +55,25 @@ describe('crosswordReducer', () => {
     expect(solvedWordIds(model, state.entries).size).toBe(2)
   })
 
+  it('ignore la fin de mot déjà en place retapée après une validation automatique', () => {
+    // LUI trouvé : le L de NOEL est déjà là, NOE suffit à valider NOEL.
+    let state = reduce(initialState(model), { type: 'select-word', wordId: '3-across' }, ...type('LUI'))
+    state = reduce(state, { type: 'select-word', wordId: '2-down' }, ...type('NOE'))
+    expect(solvedWordIds(model, state.entries).has('2-down')).toBe(true)
+    expect(state.cursor).toEqual({ cellKey: '0,0', direction: 'across' })
+    // Le L retapé dans la foulée ne doit pas atterrir dans SAPIN.
+    state = reduce(state, ...type('L'))
+    expect(state.entries['0,0']).toBeUndefined()
+    state = reduce(state, ...type('SAPI'))
+    expect(solvedWordIds(model, state.entries).size).toBe(3)
+  })
+
+  it("n'ignore pas une lettre différente de la fin de mot déjà en place", () => {
+    let state = reduce(initialState(model), { type: 'select-word', wordId: '3-across' }, ...type('LUI'))
+    state = reduce(state, { type: 'select-word', wordId: '2-down' }, ...type('NOE'), ...type('S'))
+    expect(state.entries['0,0']).toBe('S')
+  })
+
   it('retaper la lettre déjà présente dans un croisement la valide sans décaler la saisie', () => {
     let state = reduce(initialState(model), ...type('SAPIN'))
     state = reduce(state, { type: 'select-cell', cellKey: '0,4' }, ...type('NOEL'))

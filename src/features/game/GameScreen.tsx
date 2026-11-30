@@ -83,7 +83,7 @@ export function GameScreen({ player, puzzle, onChangePlayer }: GameScreenProps) 
     if (activeHintsLeft === 1) toast.show('C’était ton dernier indice pour ce mot !')
   }
 
-  // Proposé seulement une fois le père Noël trouvé ; sinon la partie reste sauvegardée.
+  // Proposé dès le premier mot trouvé (avec confirmation) ; sinon la partie reste sauvegardée.
   const restart = () => {
     if (!window.confirm('Recommencer la grille depuis le début ?')) return
     dispatch({ type: 'reset' })
@@ -117,7 +117,7 @@ export function GameScreen({ player, puzzle, onChangePlayer }: GameScreenProps) 
               Changer
             </button>
           </p>
-          {mysterySolved && (
+          {solvedWords.size > 0 && (
             <button type="button" className={styles.restart} onClick={restart}>
               Recommencer
             </button>

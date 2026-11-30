@@ -32,6 +32,12 @@ export interface CrosswordState {
   feedback: WordFeedback | null
   /** Nombre de fois où chaque mot a été complété faux depuis le dernier indice (non sauvegardé). */
   wrongAttempts: Record<string, number>
+  /**
+   * Lettres déjà en place à la fin d'un mot validé avant d'avoir été tapées en entier
+   * (ex. le E de GLACE, venu de CHEMINÉE). Si on les tape juste après, elles sont ignorées
+   * au lieu d'atterrir dans le mot suivant. Vidé par toute autre action.
+   */
+  echo: string[]
 }
 
 export type CrosswordAction =
@@ -115,7 +121,7 @@ export function initialState(
   const { entries, hints } = saved
   const solved = solvedWordIds(model, entries)
   const firstUnsolved = model.words.find((w) => !solved.has(w.id)) ?? model.words[0]!
-  return { entries, hints, cursor: cursorOnWord(model, firstUnsolved.id), feedback: null, wrongAttempts: {} }
+  return { entries, hints, cursor: cursorOnWord(model, firstUnsolved.id), feedback: null, wrongAttempts: {}, echo: [] }
 }
 
 // --- Transitions -------------------------------------------------------------
@@ -183,6 +189,10 @@ function withFeedback(model: PuzzleModel, state: CrosswordState, feedback: WordF
 }
 
 function typeLetter(model: PuzzleModel, state: CrosswordState, letter: string): CrosswordState {
+  // Fin du mot précédent retapée machinalement : on l'absorbe.
+  if (state.echo[0] === letter) return { ...state, echo: state.echo.slice(1) }
+  state = { ...state, echo: [] }
+
   const wordId = activeWordId(model, state.cursor)
   const keys = model.cellsOfWord.get(wordId)!
   const locked = lockedCells(model, state)
@@ -206,7 +216,10 @@ function typeLetter(model: PuzzleModel, state: CrosswordState, letter: string): 
     feedbackFor(model, state, entries, target),
   )
 
-  if (isWordSolved(model, entries, wordId)) return stepWord(model, next, 1)
+  if (isWordSolved(model, entries, wordId)) {
+    const echo = keys.slice(keys.indexOf(target) + 1).map((key) => model.cells.get(key)!.answer)
+    return stepWord(model, { ...next, echo }, 1)
+  }
   // On s'arrête aussi sur les cases verrouillées, pour que la lettre retapée soit reconnue.
   return moveTo(keys[keys.indexOf(target) + 1], next)
 }
@@ -265,6 +278,7 @@ function revealHint(model: PuzzleModel, state: CrosswordState, random: number): 
 }
 
 export function crosswordReducer(model: PuzzleModel, state: CrosswordState, action: CrosswordAction): CrosswordState {
+  if (action.type !== 'type-letter' && state.echo.length > 0) state = { ...state, echo: [] }
   switch (action.type) {
     case 'select-cell':
       return selectCell(model, state, action.cellKey)

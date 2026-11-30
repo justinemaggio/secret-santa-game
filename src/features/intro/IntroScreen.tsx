@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createRandom } from '../../core/random.ts'
 import { ChristmasTree, Garland, Gifts, Goldfish, Seaweed } from './Goldfish.tsx'
 import styles from './IntroScreen.module.css'
@@ -14,7 +14,7 @@ interface Scene {
   move: FishMove
   /** Ce que pense Maurice, et quand la bulle apparaît (ms après le début de la scène). */
   bubble?: { text: string; delay: number }
-  /** Durée de la scène, en ms. */
+  /** Durée de l'animation de la scène, en ms (remplissage de sa barre de progression). */
   duration: number
 }
 
@@ -76,28 +76,89 @@ const BUBBLES = Array.from({ length: 10 }, () => ({
   delay: -random() * 12,
 }))
 
+/** Au-delà de cet appui (ms), c'est une pause et non un toucher. */
+const HOLD_DELAY = 220
+/** Toucher dans ce tiers gauche de l'écran : scène précédente ; ailleurs : suivante (comme Instagram). */
+const BACK_ZONE = 1 / 3
+
 interface IntroScreenProps {
   onDone: () => void
 }
 
-/** Petit film d'introduction, entre l'accueil et le choix du joueur. Se termine par un fondu au noir. */
+/**
+ * Petit film d'introduction, entre l'accueil et le choix du joueur, façon story Instagram :
+ * chaque scène se joue seule puis attend un toucher (droite : suivante, gauche : précédente,
+ * appui long : pause). Se termine par un fondu au noir.
+ */
 export function IntroScreen({ onDone }: IntroScreenProps) {
   const [index, setIndex] = useState(0)
-  const scene = SCENES[index]
-  const ended = scene === undefined
+  /** Incrémenté à chaque changement de scène, pour rejouer les animations même sur place. */
+  const [play, setPlay] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const holdTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const held = useRef(false)
+  const ended = index >= SCENES.length
 
+  const goTo = (next: number) => {
+    setIndex(Math.max(0, Math.min(next, SCENES.length)))
+    setPlay((current) => current + 1)
+  }
+
+  // Clavier : flèches pour naviguer.
   useEffect(() => {
-    if (!scene) return
-    const timer = setTimeout(() => setIndex((current) => current + 1), scene.duration)
-    return () => clearTimeout(timer)
-  }, [scene])
+    if (ended) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowRight') goTo(index + 1)
+      if (event.key === 'ArrowLeft') goTo(index - 1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  useEffect(() => () => clearTimeout(holdTimer.current), [])
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (ended || !event.isPrimary) return
+    held.current = false
+    clearTimeout(holdTimer.current)
+    holdTimer.current = setTimeout(() => {
+      held.current = true
+      setPaused(true)
+    }, HOLD_DELAY)
+  }
+
+  const onPointerUp = (event: PointerEvent) => {
+    if (ended || !event.isPrimary) return
+    clearTimeout(holdTimer.current)
+    if (held.current) {
+      held.current = false
+      setPaused(false)
+      return
+    }
+    const back = event.clientX < event.currentTarget.getBoundingClientRect().width * BACK_ZONE
+    goTo(back ? index - 1 : index + 1)
+  }
+
+  const cancelHold = () => {
+    clearTimeout(holdTimer.current)
+    held.current = false
+    setPaused(false)
+  }
 
   // Après la dernière scène, on garde la dernière image pendant le fondu au noir.
   const shownIndex = Math.min(index, SCENES.length - 1)
   const shown = SCENES[shownIndex]!
+  const sceneKey = `${shownIndex}-${play}`
 
   return (
-    <main className={styles.screen}>
+    <main
+      className={`${styles.screen} ${paused ? styles.paused : ''}`}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onPointerCancel={cancelHold}
+      onPointerLeave={cancelHold}
+      onContextMenu={(event) => event.preventDefault()}
+    >
       <div className={styles.glow} aria-hidden />
 
       <div className={styles.particles} aria-hidden>
@@ -139,21 +200,16 @@ export function IntroScreen({ onDone }: IntroScreenProps) {
       <Gifts className={styles.gifts} />
       <ChristmasTree className={styles.tree} />
 
-      <div className={`${styles.fish} ${styles[shown.move]}`}>
+      <div key={`fish-${sceneKey}`} className={`${styles.fish} ${styles[shown.move]}`}>
         <Goldfish className={styles.fishBody} />
         {shown.bubble && (
-          <p key={shownIndex} className={styles.thought} style={{ animationDelay: `${shown.bubble.delay}ms` }}>
+          <p className={styles.thought} style={{ animationDelay: `${shown.bubble.delay}ms` }}>
             {shown.bubble.text}
           </p>
         )}
       </div>
 
-      <section
-        key={shownIndex}
-        className={styles.caption}
-        style={{ '--duration': `${shown.duration}ms` } as CSSProperties}
-        aria-live="polite"
-      >
+      <section key={`caption-${sceneKey}`} className={styles.caption} aria-live="polite">
         <span className={styles.divider} aria-hidden>
           ✦
         </span>
@@ -165,8 +221,35 @@ export function IntroScreen({ onDone }: IntroScreenProps) {
       </section>
 
       <div className={styles.vignette} aria-hidden />
+
+      {/* Barres de progression des scènes, comme les stories. */}
+      <div className={styles.progress} aria-hidden>
+        {SCENES.map((scene, i) => (
+          <span key={i} className={styles.segment}>
+            <span
+              key={i === shownIndex ? sceneKey : 'static'}
+              className={i < index ? styles.done : i === index ? styles.current : undefined}
+              style={i === index ? ({ '--duration': `${scene.duration}ms` } as CSSProperties) : undefined}
+            />
+          </span>
+        ))}
+      </div>
+
+      {/* Une fois la scène jouée, une petite flèche invite à toucher pour continuer. */}
       {!ended && (
-        <button type="button" className={styles.skip} onClick={() => setIndex(SCENES.length)}>
+        <span key={`next-${sceneKey}`} className={styles.next} style={{ animationDelay: `${shown.duration}ms` }} aria-hidden>
+          ›
+        </span>
+      )}
+
+      {!ended && (
+        <button
+          type="button"
+          className={styles.skip}
+          onPointerDown={(event) => event.stopPropagation()}
+          onPointerUp={(event) => event.stopPropagation()}
+          onClick={() => goTo(SCENES.length)}
+        >
           Passer ›
         </button>
       )}

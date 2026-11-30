@@ -69,6 +69,79 @@
     0 2px 8px rgb(0 0 0 / 60%);
 }
 
+/* ---------- Ronds dans l'eau ---------- */
+
+/* Trois cercles qui s'élargissent depuis un petit point lumineux, en boucle lente :
+   ça invite à toucher le ciel pour faire apparaître les GIF. */
+.ripple {
+  position: absolute;
+  width: 56px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+/* Le point d'impact, qui brille doucement. */
+.ripple::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 5px;
+  height: 5px;
+  translate: -50% -50%;
+  background: #fff4cf;
+  border-radius: 50%;
+  box-shadow: 0 0 8px 2px rgb(240 207 110 / 60%);
+  animation: dot 6s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    scale: 0.8;
+  }
+  5% {
+    opacity: 1;
+    scale: 1.3;
+  }
+}
+
+.ripple i {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid rgb(225 240 250 / 85%);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgb(190 225 245 / 35%);
+  opacity: 0;
+  animation: ripple 6s ease-out infinite;
+  animation-delay: var(--delay);
+}
+
+.ripple i:nth-child(2) {
+  animation-delay: calc(var(--delay) + 0.6s);
+}
+
+.ripple i:nth-child(3) {
+  animation-delay: calc(var(--delay) + 1.2s);
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0;
+    scale: 0.05;
+  }
+  6% {
+    opacity: 0.9;
+  }
+  50%,
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
 /* ---------- Maurice ---------- */
 
 /* Collé au bord du bas : seul le haut du dos dépasse, le reste est « hors champ ». */
@@ -185,5 +258,9 @@
   .maurice,
   .hat {
     animation: none;
+  }
+
+  .ripple {
+    display: none;
   }
 }

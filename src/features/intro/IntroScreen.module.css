@@ -13,6 +13,16 @@
     linear-gradient(180deg, #123a55 0%, #0b2539 55%, #06141f 100%);
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+/* Appui long : tout se fige (trajets, bulles, textes, barre de progression). */
+.paused *,
+.paused *::before,
+.paused *::after {
+  animation-play-state: paused !important;
 }
 
 /* ---------- Ambiance ---------- */
@@ -391,7 +401,7 @@
 
 /* ---------- Textes ---------- */
 
-/* Chaque texte apparaît puis s'efface juste avant la scène suivante (--duration). */
+/* Chaque texte apparaît, puis reste affiché jusqu'au toucher suivant. */
 .caption {
   position: absolute;
   z-index: 4;
@@ -401,9 +411,7 @@
   translate: -50% 0;
   text-align: center;
   text-shadow: 0 2px 12px rgb(0 0 0 / 55%);
-  animation:
-    captionIn 0.9s ease-out both,
-    captionOut 0.5s calc(var(--duration) - 600ms) ease-in forwards;
+  animation: captionIn 0.9s ease-out both;
 }
 
 @keyframes captionIn {
@@ -411,13 +419,6 @@
     opacity: 0;
     filter: blur(6px);
     translate: -50% 10px;
-  }
-}
-
-@keyframes captionOut {
-  to {
-    opacity: 0;
-    filter: blur(4px);
   }
 }
 
@@ -478,6 +479,82 @@
   color: rgb(247 239 224 / 88%);
 }
 
+/* ---------- Navigation façon story ---------- */
+
+.progress {
+  position: absolute;
+  z-index: 5;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  width: min(100% - 24px, 480px);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.segment {
+  flex: 1;
+  height: 2.5px;
+  overflow: hidden;
+  background: rgb(247 239 224 / 28%);
+  border-radius: 999px;
+}
+
+.segment > span {
+  display: block;
+  height: 100%;
+  background: var(--cream);
+  border-radius: inherit;
+  box-shadow: 0 0 4px rgb(255 255 255 / 40%);
+  transform-origin: left;
+  scale: 0 1;
+}
+
+.done {
+  scale: 1 1 !important;
+}
+
+/* La barre se remplit pendant la scène, puis reste pleine en attendant le toucher. */
+.current {
+  animation: fillBar var(--duration) linear forwards;
+}
+
+@keyframes fillBar {
+  to {
+    scale: 1 1;
+  }
+}
+
+/* Petite flèche à droite, qui apparaît quand la scène est finie. */
+.next {
+  position: absolute;
+  z-index: 5;
+  right: 10px;
+  top: 50%;
+  font-family: var(--serif);
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgb(240 207 110 / 55%);
+  translate: 0 -50%;
+  pointer-events: none;
+  opacity: 0;
+  animation: nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    opacity: 0.45;
+    translate: 0 -50%;
+  }
+  50% {
+    opacity: 0.95;
+    translate: 5px -50%;
+  }
+}
+
 /* Discret, en bas sur le sable : lance directement le fondu au noir. */
 .skip {
   position: absolute;
@@ -526,6 +603,11 @@
 @media (prefers-reduced-motion: reduce) {
   .fish {
     animation-duration: 1ms !important;
+  }
+
+  .next {
+    animation: none;
+    opacity: 0.7;
   }
 
   .glow,
